@@ -1,0 +1,97 @@
+*HEADING
+Steady 2D Heat Conduction in an L-Bar (refine=1x, 7 DC2D4 elements)
+** Units: SI (m, W, degC)
+**
+** ------------------------------------------------------------------
+** NODES
+** ------------------------------------------------------------------
+*NODE, NSET=ALL_NODES
+    1,     0.000000,     0.024000
+    2,     0.012000,     0.024000
+    3,     0.024000,     0.024000
+    4,     0.000000,     0.012000
+    5,     0.012000,     0.012000
+    6,     0.024000,     0.012000
+    7,     0.036000,     0.012000
+    8,     0.048000,     0.012000
+    9,     0.060000,     0.012000
+   10,     0.000000,     0.000000
+   11,     0.012000,     0.000000
+   12,     0.024000,     0.000000
+   13,     0.036000,     0.000000
+   14,     0.048000,     0.000000
+   15,     0.060000,     0.000000
+**
+** ------------------------------------------------------------------
+** ELEMENTS (4-node linear 2D heat transfer quadrilateral: DC2D4)
+** ------------------------------------------------------------------
+*ELEMENT, TYPE=DC2D4, ELSET=ALL_ELEMS
+    1,    10,    11,     5,     4
+    2,    11,    12,     6,     5
+    3,    12,    13,     7,     6
+    4,    13,    14,     8,     7
+    5,    14,    15,     9,     8
+    6,     4,     5,     2,     1
+    7,     5,     6,     3,     2
+**
+** ------------------------------------------------------------------
+** NODE SETS & ELEMENT SETS
+** ------------------------------------------------------------------
+*NSET, NSET=BOTTOM_NODES
+10, 11, 12, 13, 14, 15
+** Monitor nodes correspond to slide Nodes 1..9 in order
+*NSET, NSET=MONITOR_NODES
+1, 2, 3, 4, 5, 6, 7, 8, 9
+*ELSET, ELSET=CONV_TOP_ELEMS
+3, 4, 5, 6, 7
+*ELSET, ELSET=CONV_STEP_ELEMS
+7
+*ELSET, ELSET=RIGHT_FLUX_ELEMS
+5
+**
+** ------------------------------------------------------------------
+** SURFACES
+** ------------------------------------------------------------------
+*SURFACE, TYPE=ELEMENT, NAME=CONV_SURF
+CONV_TOP_ELEMS, S3
+CONV_STEP_ELEMS, S2
+*SURFACE, TYPE=ELEMENT, NAME=RIGHT_SURF
+RIGHT_FLUX_ELEMS, S2
+**
+** ------------------------------------------------------------------
+** SECTION & MATERIAL (thickness = 5 mm = 0.005 m, k = 15 W/m*C)
+** ------------------------------------------------------------------
+*SOLID SECTION, ELSET=ALL_ELEMS, MATERIAL=LBAR_MAT
+0.005000,
+*MATERIAL, NAME=LBAR_MAT
+*CONDUCTIVITY
+15.0000,
+**
+** ------------------------------------------------------------------
+** STEP: STEADY-STATE HEAT TRANSFER
+** ------------------------------------------------------------------
+*STEP, NAME=SteadyHeatTransfer
+*HEAT TRANSFER, STEADY STATE
+1.0, 1.0, 1e-5, 1.0
+** Bottom surface: T = 90 C (DOF 11)
+*BOUNDARY
+BOTTOM_NODES, 11, 11, 90.00
+** Volumetric heat generation: 2e6 W/m^3
+*DFLUX
+ALL_ELEMS, BF, 2.000000e+06
+** Right surface: uniform inward heat flux 5000 W/m^2
+*DSFLUX
+RIGHT_SURF, S, 5000.00
+** Entire top & step surface: convection h = 80 W/(m^2*C), T_inf = 25 C
+*SFILM
+CONV_SURF, F, 25.00, 80.00
+**
+** Output requests (ODB field + printed table of Nodes 1..9 in .dat)
+*OUTPUT, FIELD
+*NODE OUTPUT
+NT, RFL
+*ELEMENT OUTPUT, DIRECTIONS=YES
+HFL,
+*NODE PRINT, NSET=MONITOR_NODES
+NT11
+*END STEP
